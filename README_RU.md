@@ -1,6 +1,6 @@
 # VK_Ellipsoid — Построение описанных эллипсоидов минимального объёма (2D, 3D, ND)
 **Онлайн-версия (запуск прямо в браузере):**  
-👉 **<a href="https://vkhort.github.io/VK_Ellipsoid/" target="_blank" rel="noopener noreferrer">Открыть VK_Ellipsoid в новой вкладке</a>**
+👉 **<a href="https://vkhort.github.io/VK_Ellipsoid/" target="_blank" rel="noopener noreferrer">Открыть VK_Ellipsoid</a>**
 
 Интерактивный программный комплекс, реализующий **метод эллипсоидов (выпуклая оптимизация)** для построения описанных эллипсов и эллипсоидов минимального объёма (эллипсоидов Лёвнера — Джона) вокруг конечных множеств точек в пространствах \(\mathbb{R}^n\) (\(n = 2 \dots 6\)).
 
