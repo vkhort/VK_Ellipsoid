@@ -18,6 +18,7 @@ VK_Ellipsoid/
 ├── index.html             # Landing page with language switcher (EN / RU)
 ├── method.html            # Mathematical formulation, formulas & references
 ├── README.md              # Repository documentation
+├── docs/                  # Preview screenshots for README
 ├── VK_Ellipsoid_2D/       # 2D plane simulator (q = 2 … 5) + Excel macro guide
 ├── VK_Ellipsoid_3d/       # 3D translucent model (q = 3 … 9) + 3 orthogonal views
 └── VK_Ellipsoid_ND/       # General nD solver (n = 4 … 6, up to q = 27 variables)
