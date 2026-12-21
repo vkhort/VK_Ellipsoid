@@ -6,6 +6,10 @@ Interactive browser-based software suite implementing the **Ellipsoid Method (co
 
 ---
 
+| 2D-симулятор ($q = 2 \dots 5$) | 3D-модель ($q = 3 \dots 9$) | nD-решатель ($n = 4 \dots 6$) |
+| :---: | :---: | :---: |
+| ![2D](docs/preview_2d.png) | ![3D](docs/preview_3d.png) | ![ND](docs/preview_nd.png) |
+
 ## Project Structure
 
 ```text
