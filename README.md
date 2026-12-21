@@ -1,4 +1,6 @@
 # VK_Ellipsoid — Minimum Volume Enclosing Ellipsoids (2D, 3D, ND)
+**Live Demo (run directly in your browser):**  
+👉 **[https://vkhort.github.io./VK_Ellipsoid/](https://vkhort.github.io./VK_Ellipsoid/)**
 
 Interactive browser-based software suite implementing the **Ellipsoid Method (convex optimization)** for constructing minimum-volume enclosing ellipses and ellipsoids (Löwner–John ellipsoids) around finite point sets in \(\mathbb{R}^n\) (\(n = 2 \dots 6\)).
 
