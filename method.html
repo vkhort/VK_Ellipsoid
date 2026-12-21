@@ -153,7 +153,7 @@
                 </div>
             `,
             ru: `
-                <h1>Построение охватывающих эллипсоидов минимального объёма методом эллипсоидов</h1>
+                <h1>Построение описанных эллипсоидов минимального объёма методом эллипсоидов</h1>
                 <div class="citation">
                     <b>Библиографические ссылки:</b>
                     <ul>
@@ -212,13 +212,19 @@
             document.getElementById('btnRu').classList.toggle('active', lang === 'ru');
             document.querySelector('[data-i18n="back"]').textContent = backLabels[lang];
             document.getElementById('content').innerHTML = articles[lang];
+            try { localStorage.setItem('vk_ellipsoid_lang', lang); } catch (e) {}
             if (window.MathJax && window.MathJax.typesetPromise) {
                 window.MathJax.typesetPromise();
             }
         }
 
-        // Инициализация английской версии при загрузке
-        setLang('en');
+        let initLang = 'ru';
+        try {
+            const saved = localStorage.getItem('vk_ellipsoid_lang');
+            if (saved === 'en' || saved === 'ru') initLang = saved;
+        } catch (e) {}
+        setLang(initLang);
+
     </script>
 </body>
 </html>
