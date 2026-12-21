@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VK_Ellipsoid 3D — Эллипсоид минимального объёма</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <!-- Левая панель: 3D-сцена -->
+        <div class="visual-column">
+            <div class="canvas-panel">
+                <canvas id="sceneCanvas" width="520" height="440"></canvas>
+                <div class="hint">
+                    <b>ЛКМ + тянуть</b> — вращать 3D &nbsp;|&nbsp; <b>Колёсико</b> — масштаб
+                </div>
+            </div>
+
+            <div class="mini-projections">
+                <div class="mini-card">
+                    <div class="mini-title">Проекция X × Y</div>
+                    <canvas id="projXY" width="175" height="175"></canvas>
+                </div>
+                <div class="mini-card">
+                    <div class="mini-title">Проекция X × Z</div>
+                    <canvas id="projXZ" width="175" height="175"></canvas>
+                </div>
+                <div class="mini-card">
+                    <div class="mini-title">Проекция Y × Z</div>
+                    <canvas id="projYZ" width="175" height="175"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Центральная панель: управление и метрики -->
+        <div class="control-panel">
+<a href="../index.html" style="display:inline-block; margin-bottom:10px; font-size:13px; color:#2563eb; text-decoration:none; font-weight:600;">← На главную (выбор размерности)</a>
+            <h2>VK_Ellipsoid 3D</h2>
+
+            <div class="task-selector">
+                <label for="problemSelect">Постановка задачи:</label>
+                <select id="problemSelect">
+                    <option value="axis_centered">1. Три оси, центр (0,0,0) (q = 3)</option>
+                    <option value="rot_centered">2. Три оси с поворотом, центр (0,0,0) (q = 6)</option>
+                    <option value="axis_shifted">3. Три оси и центр (q = 6)</option>
+                    <option value="general" selected>4. Произвольный эллипсоид (q = 9)</option>
+                </select>
+            </div>
+
+            <div class="controls">
+                <button id="btnPlayPause" class="primary">▶ Пуск</button>
+                <button id="btnStep">Шаг +1</button>
+                <button id="btnReset">Сброс</button>
+            </div>
+
+            <div class="speed-control">
+                <label for="speedSlider">Скорость: <span id="speedValue">40</span> шагов/сек</label>
+                <input type="range" id="speedSlider" min="1" max="60" value="40">
+            </div>
+
+            <div id="statusBox" class="status-box">Готов к работе</div>
+
+            <div class="metrics">
+                <div class="metric-row">
+                    <span>Итерация: <strong id="valIter">0</strong></span>
+                    <span>Уменьшение &Delta;V: <strong id="valDeltaVol">—</strong></span>
+                </div>
+                <div class="metric-row">
+                    <span>Состояние центра &beta;<sub>k</sub>:</span>
+                    <strong id="valState">—</strong>
+                </div>
+                <div class="metric-row highlight">
+                    <span>Центр (c<sub>x</sub>, c<sub>y</sub>, c<sub>z</sub>):</span>
+                    <strong id="valCenter">—</strong>
+                </div>
+                <div class="metric-row highlight">
+                    <span>Полуоси (a, b, c):</span>
+                    <strong id="valAxes">—</strong>
+                </div>
+                <div class="metric-row highlight">
+                    <span>Минимальный объём V:</span>
+                    <strong id="valVolume">—</strong>
+                </div>
+            </div>
+
+            <div class="legend">
+                <div><span class="dot red"></span> Заданные 3D-точки (с проекцией на Z=0)</div>
+                <div><span class="line orange"></span> Текущий кандидат (каркас)</div>
+                <div><span class="line green"></span> Лучший допустимый эллипсоид</div>
+                <div><span class="line blue"></span> Выбранный эллипсоид из истории</div>
+            </div>
+        </div>
+
+        <!-- Правая панель: вкладки точек и истории -->
+        <div class="side-panel">
+            <div class="tabs">
+                <button id="tabPoints" class="tab-btn active">Точки (X, Y, Z)</button>
+                <button id="tabHistory" class="tab-btn">История (<span id="recordCount">0</span>)</button>
+            </div>
+
+            <!-- Вкладка 1: Редактор точек -->
+            <div id="panePoints" class="tab-pane active">
+                <div class="point-input-row">
+                    <input type="number" id="inX" step="0.5" min="-10" max="10" placeholder="X (-10..10)">
+                    <input type="number" id="inY" step="0.5" min="-10" max="10" placeholder="Y (-10..10)">
+                    <input type="number" id="inZ" step="0.5" min="-10" max="10" placeholder="Z (-10..10)">
+                    <button id="btnAddPoint" class="primary">+</button>
+                </div>
+
+                <div class="controls secondary-controls">
+                    <button id="btnPreset">Пример 3D</button>
+                    <button id="btnClear" class="danger">Очистить</button>
+                </div>
+
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>X</th>
+                                <th>Y</th>
+                                <th>Z</th>
+                                <th>Удалить</th>
+                            </tr>
+                        </thead>
+                        <tbody id="pointsBody"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Вкладка 2: Таблица истории -->
+            <div id="paneHistory" class="tab-pane">
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Итер.</th>
+                                <th>Центр</th>
+                                <th>a</th>
+                                <th>b</th>
+                                <th>c</th>
+                                <th>Объём V</th>
+                            </tr>
+                        </thead>
+                        <tbody id="historyBody"></tbody>
+                    </table>
+                </div>
+                <button id="btnExportCsv" class="export-btn">Сохранить в .csv (для Excel)</button>
+            </div>
+        </div>
+    </div>
+
+    <script type="module" src="js/App.js"></script>
+</body>
+</html>

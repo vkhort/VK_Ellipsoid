@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VK_Ellipsoid — Mathematical Formulation &amp; Method</title>
+    <script>
+        window.MathJax = {
+            tex: { inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [['$$', '$$'], ['\\[', '\\]']] }
+        };
+    </script>
+<script>
+    const s = document.createElement('script');
+    s.src = 'https://cdn.' + 'jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js';
+    s.async = true;
+    s.onload = () => {
+        if (window.MathJax && window.MathJax.typesetPromise) {
+            window.MathJax.typesetPromise();
+        }
+    };
+    document.head.appendChild(s);
+</script>
+    <style>
+        * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        body { margin: 0; padding: 32px 16px; background: #f0f2f5; color: #1f2937; line-height: 1.65; }
+        .article-wrap {
+            max-width: 900px;
+            margin: 0 auto;
+            background: #ffffff;
+            padding: 36px 44px;
+            border-radius: 14px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+        }
+        .nav-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+            padding-bottom: 14px;
+            border-bottom: 1px solid #e5e7eb;
+        }
+        .back-link {
+            text-decoration: none;
+            color: #2563eb;
+            font-weight: 600;
+            font-size: 14px;
+        }
+        .back-link:hover { text-decoration: underline; }
+        .lang-switch { display: flex; gap: 4px; background: #f3f4f6; padding: 4px; border-radius: 8px; }
+        .lang-btn {
+            border: none; background: transparent; padding: 5px 10px; border-radius: 6px;
+            font-size: 12px; font-weight: 700; color: #4b5563; cursor: pointer;
+        }
+        .lang-btn.active { background: #ffffff; color: #1d4ed8; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12); }
+        h1 { font-size: 24px; color: #111827; margin: 0 0 10px 0; }
+        .citation {
+            background: #f8fafc;
+            border-left: 4px solid #2563eb;
+            padding: 12px 16px;
+            font-size: 13px;
+            color: #475569;
+            margin-bottom: 24px;
+            border-radius: 0 8px 8px 0;
+        }
+        .citation ul {
+            margin: 6px 0 0 0;
+            padding-left: 18px;
+        }
+        .citation li {
+            margin-bottom: 4px;
+        }
+        .citation li:last-child {
+            margin-bottom: 0;
+        }
+        h2 { font-size: 18px; color: #1e3a8a; margin: 26px 0 10px 0; border-bottom: 1px solid #f1f5f9; padding-bottom: 4px; }
+        p { margin: 0 0 14px 0; font-size: 15px; }
+        .formula-box {
+            background: #f9fafb;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            padding: 12px 16px;
+            margin: 14px 0;
+            overflow-x: auto;
+        }
+        table { width: 100%; border-collapse: collapse; margin: 16px 0; font-size: 14px; }
+        th, td { border: 1px solid #e5e7eb; padding: 8px 12px; text-align: left; }
+        th { background: #f3f4f6; font-weight: 600; }
+    </style>
+</head>
+<body>
+    <div class="article-wrap">
+        <div class="nav-bar">
+            <a href="./index.html" class="back-link" data-i18n="back">← Back to Main Menu</a>
+            <div class="lang-switch">
+                <button id="btnEn" class="lang-btn active" onclick="setLang('en')">EN</button>
+                <button id="btnRu" class="lang-btn" onclick="setLang('ru')">RU</button>
+            </div>
+        </div>
+
+        <div id="content"></div>
+    </div>
+
+    <script>
+        const articles = {
+            en: `
+                <h1>Minimum Volume Enclosing Ellipsoid via the Ellipsoid Method</h1>
+                <div class="citation">
+                    <b>References:</b>
+                    <ul>
+                        <li><i>On the Construction of Ellipsoids of Extremal Volume</i> // Izvestiya AN SSSR. Ser. Tekhnicheskaya Kibernetika (Soviet Journal of Computer and Systems Sciences), 1987, No. 4, pp. 60–65. (In Russian).</li>
+                        <li>Khort, V. N. <i>Extended Abstract of Candidate’s Dissertation in Physics and Mathematics (01.01.07 — Computational Mathematics)</i>. Moscow, 1988. (In Russian).</li>
+                    </ul>
+                </div>
+
+                <h2>1. Problem Statement &amp; Parameterization</h2>
+                <p>Given a finite set of points $X = \\{x^{(1)}, x^{(2)}, \\dots, x^{(m)}\\} \\subset \\mathbb{R}^n$, we seek an enclosing ellipsoid $\\mathcal{E}$ of minimum $n$-dimensional volume that contains all points of $X$.</p>
+                <p>An arbitrary ellipsoid in $\\mathbb{R}^n$ with center $a \\in \\mathbb{R}^n$ and positive definite shape matrix $A \\in \\mathbb{S}^n_{++}$ is defined by $(x - a)^T A (x - a) \\le 1$. By introducing the change of variables:</p>
+                <div class="formula-box">
+                    $$B = \\frac{A}{1 - a^T A a}, \\qquad b = -B a$$
+                </div>
+                <p>the inclusion condition for each point $x^{(i)} \\in X$ becomes <b>linear</b> with respect to the parameter vector $\\beta = (B, b) \\in \\mathbb{R}^q$:</p>
+                <div class="formula-box">
+                    $$(x^{(i)})^T B x^{(i)} + 2 b^T x^{(i)} \\le 1, \\qquad i = 1, \\dots, m$$
+                </div>
+
+                <h2>2. Objective Function (Volume Criterion)</h2>
+                <p>The volume of the ellipsoid is proportional to $(\\det A)^{-1/2}$. In terms of $(B, b)$, maximizing the reciprocal squared volume is equivalent to maximizing the concave criterion:</p>
+                <div class="formula-box">
+                    $$\\varphi(B, b) = \\frac{(\\det B)^{n+1}}{(-\\det \\tilde{\\mathcal{B}})^n} = \\frac{\\det B}{\\left(1 + b^T B^{-1} b\\right)^n} \\longrightarrow \\max$$
+                </div>
+                <p>where $\\tilde{\\mathcal{B}} = \\begin{pmatrix} B & b \\\\ b^T & -1 \\end{pmatrix}$ is the bordered matrix, subject to $B \\succ 0$ (verified via Cholesky decomposition $B = L L^T$).</p>
+
+                <h2>3. Hierarchy of Formulations Implemented in VK_Ellipsoid</h2>
+                <table>
+                    <thead>
+                        <tr><th>Formulation</th><th>Constraints</th><th>Search Dimension $q$</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>1. Axis-aligned, centered ($a=0$)</td><td>Diagonal $B$, $b = 0$</td><td>$q = n$</td></tr>
+                        <tr><td>2. Rotated, centered ($a=0$)</td><td>Full symmetric $B \\succ 0$, $b = 0$</td><td>$q = \\frac{n(n+1)}{2}$</td></tr>
+                        <tr><td>3. Axis-aligned, shifted center</td><td>Diagonal $B$, arbitrary $b$</td><td>$q = 2n$</td></tr>
+                        <tr><td>4. General ellipsoid</td><td>Full symmetric $B \\succ 0$, arbitrary $b$</td><td>$q = \\frac{n(n+1)}{2} + n$</td></tr>
+                    </tbody>
+                </table>
+
+                <h2>4. Ellipsoid Cutting-Plane Algorithm</h2>
+                <p>Starting from an initial ball $E_0 = (\\beta_0, H_0)$ enclosing the feasible polytope in $\\mathbb{R}^q$, at each iteration $k$ the oracle evaluates the center $\\beta_k$:</p>
+                <p>1. If $B_k \\not\\succ 0$ or a point $x^{(i)}$ violates the quadratic bound, a separating hyperplane $g_k^T (\\beta - \\beta_k) \\le 0$ is constructed from the violated constraint.<br>
+                   2. If $\\beta_k$ is feasible, an objective cut is made using the anti-gradient $g_k = -\\nabla \\ln \\varphi(\\beta_k)$.<br>
+                   3. The search ellipsoid is updated to the minimum-volume ellipsoid covering the half-ellipsoid $E_k \\cap \\{\\beta : g_k^T(\\beta - \\beta_k) \\le 0\\}$:</p>
+                <div class="formula-box">
+                    $$\\beta_{k+1} = \\beta_k - \\frac{1}{q + 1} \\frac{H_k g_k}{\\sqrt{g_k^T H_k g_k}}, \\qquad H_{k+1} = \\frac{q^2}{q^2 - 1} \\left( H_k - \\frac{2}{q + 1} \\frac{(H_k g_k)(H_k g_k)^T}{g_k^T H_k g_k} \\right)$$
+                </div>
+            `,
+            ru: `
+                <h1>Построение охватывающих эллипсоидов минимального объёма методом эллипсоидов</h1>
+                <div class="citation">
+                    <b>Библиографические ссылки:</b>
+                    <ul>
+                        <li><i>О построении эллипсоидов экстремального объёма</i> // Изв. АН СССР. Сер. Техническая кибернетика. — 1987. — № 4. — С. 60–65.</li>
+                        <li>Хорт, В. Н. Автореферат диссертации на соискание учёной степени кандидата физико-математических наук : 01.01.07 / Хорт Владимир Николаевич. — Москва, 1988.</li>
+                    </ul>
+                </div>
+
+                <h2>1. Постановка задачи и параметризация</h2>
+                <p>Для заданного конечного множества точек $X = \\{x^{(1)}, x^{(2)}, \\dots, x^{(m)}\\} \\subset \\mathbb{R}^n$ требуется построить описанный эллипсоид $\\mathcal{E}$ минимального $n$-мерного объёма, содержащий все точки множества $X$.</p>
+                <p>Произвольный эллипсоид в $\\mathbb{R}^n$ с центром $a \\in \\mathbb{R}^n$ и положительно определённой матрицей формы $A \\in \\mathbb{S}^n_{++}$ задаётся неравенством $(x - a)^T A (x - a) \\le 1$. После замены переменных:</p>
+                <div class="formula-box">
+                    $$B = \\frac{A}{1 - a^T A a}, \\qquad b = -B a$$
+                </div>
+                <p>условие принадлежности каждой точки $x^{(i)} \\in X$ эллипсоиду становится <b>линейным</b> относительно вектора параметров $\\beta = (B, b) \\in \\mathbb{R}^q$:</p>
+                <div class="formula-box">
+                    $$(x^{(i)})^T B x^{(i)} + 2 b^T x^{(i)} \\le 1, \\qquad i = 1, \\dots, m$$
+                </div>
+
+                <h2>2. Целевая функция (критерий минимального объёма)</h2>
+                <p>Объём эллипсоида пропорционален $(\\det A)^{-1/2}$. В переменных $(B, b)$ минимизация объёма сводится к максимизации вогнутого критерия:</p>
+                <div class="formula-box">
+                    $$\\varphi(B, b) = \\frac{(\\det B)^{n+1}}{(-\\det \\tilde{\\mathcal{B}})^n} = \\frac{\\det B}{\\left(1 + b^T B^{-1} b\\right)^n} \\longrightarrow \\max$$
+                </div>
+                <p>где $\\tilde{\\mathcal{B}} = \\begin{pmatrix} B & b \\\\ b^T & -1 \\end{pmatrix}$ — симметричная матрица, квадратичной положительно-определённой формы $B \\succ 0$ (проверяется через разложение Холецкого $B = L L^T$).</p>
+
+                <h2>3. Иерархия постановок задач в комплексе VK_Ellipsoid</h2>
+                <table>
+                    <thead>
+                        <tr><th>Постановка задачи</th><th>Ограничения</th><th>Размерность поиска $q$</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>1. По осям, центр в начале координат ($a=0$)</td><td>Диагональная $B$, $b = 0$</td><td>$q = n$</td></tr>
+                        <tr><td>2. С поворотом осей, центр в нуле ($a=0$)</td><td>Полная симметричная $B \\succ 0$, $b = 0$</td><td>$q = \\frac{n(n+1)}{2}$</td></tr>
+                        <tr><td>3. По осям со сдвигом центра</td><td>Диагональная $B$, произвольный $b$</td><td>$q = 2n$</td></tr>
+                        <tr><td>4. Произвольный эллипсоид (общий случай)</td><td>Полная симметричная $B \\succ 0$, произвольный $b$</td><td>$q = \\frac{n(n+1)}{2} + n$</td></tr>
+                    </tbody>
+                </table>
+
+                <h2>4. Алгоритм отсечений (метод эллипсоидов)</h2>
+                <p>Начиная с начального шара $E_0 = (\\beta_0, H_0)$ в $\\mathbb{R}^q$, содержащего допустимый многогранник, на каждом шаге $k$ оракул проверяет текущий центр $\\beta_k$:</p>
+                <p>1. Если нарушено условие $B_k \\succ 0$ или одна из точек $x^{(i)}$ выходит за границу эллипсоида, строится отсекающая гиперплоскость $g_k^T (\\beta - \\beta_k) \\le 0$ по нарушенному ограничению.<br>
+                   2. Если точка $\\beta_k$ допустима, выполняется отсечение по антиградиенту целевой функции $g_k = -\\nabla \\ln \\varphi(\\beta_k)$.<br>
+                   3. Новый эллипсоид поиска минимального объёма строится вокруг полуэллипсоида $E_k \\cap \\{\\beta : g_k^T(\\beta - \\beta_k) \\le 0\\}$:</p>
+                <div class="formula-box">
+                    $$\\beta_{k+1} = \\beta_k - \\frac{1}{q + 1} \\frac{H_k g_k}{\\sqrt{g_k^T H_k g_k}}, \\qquad H_{k+1} = \\frac{q^2}{q^2 - 1} \\left( H_k - \\frac{2}{q + 1} \\frac{(H_k g_k)(H_k g_k)^T}{g_k^T H_k g_k} \\right)$$
+                </div>
+            `
+        };
+
+        const backLabels = { en: "← Back to Main Menu", ru: "← На главную страницу" };
+
+        function setLang(lang) {
+            document.documentElement.lang = lang;
+            document.getElementById('btnEn').classList.toggle('active', lang === 'en');
+            document.getElementById('btnRu').classList.toggle('active', lang === 'ru');
+            document.querySelector('[data-i18n="back"]').textContent = backLabels[lang];
+            document.getElementById('content').innerHTML = articles[lang];
+            if (window.MathJax && window.MathJax.typesetPromise) {
+                window.MathJax.typesetPromise();
+            }
+        }
+
+        // Инициализация английской версии при загрузке
+        setLang('en');
+    </script>
+</body>
+</html>

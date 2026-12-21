@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VK_Ellipsoid ND — Многомерный эллипсоид минимального объёма</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <!-- Левая панель: 4 окна ортогональных проекций -->
+        <div class="projections-grid">
+            <div class="proj-card">
+                <div class="proj-header">
+                    <span>Проекция 1:</span>
+                    <select id="selAxis0I"></select> × <select id="selAxis0J"></select>
+                </div>
+                <canvas id="canvas0" width="310" height="310"></canvas>
+            </div>
+
+            <div class="proj-card">
+                <div class="proj-header">
+                    <span>Проекция 2:</span>
+                    <select id="selAxis1I"></select> × <select id="selAxis1J"></select>
+                </div>
+                <canvas id="canvas1" width="310" height="310"></canvas>
+            </div>
+
+            <div class="proj-card">
+                <div class="proj-header">
+                    <span>Проекция 3:</span>
+                    <select id="selAxis2I"></select> × <select id="selAxis2J"></select>
+                </div>
+                <canvas id="canvas2" width="310" height="310"></canvas>
+            </div>
+
+            <div class="proj-card">
+                <div class="proj-header">
+                    <span>Проекция 4:</span>
+                    <select id="selAxis3I"></select> × <select id="selAxis3J"></select>
+                </div>
+                <canvas id="canvas3" width="310" height="310"></canvas>
+            </div>
+        </div>
+
+        <!-- Центральная панель: настройки и метрики -->
+        <div class="control-panel">
+<a href="../index.html" style="display:inline-block; margin-bottom:10px; font-size:13px; color:#2563eb; text-decoration:none; font-weight:600;">← На главную (выбор размерности)</a>
+            <h2>VK_Ellipsoid ND</h2>
+
+            <div class="dim-row">
+                <label for="dimSelect">Размерность пространства (n):</label>
+                <select id="dimSelect">
+                    <option value="4" selected>n = 4 (4D, q_max = 14)</option>
+                    <option value="5">n = 5 (5D, q_max = 20)</option>
+                    <option value="6">n = 6 (6D, q_max = 27)</option>
+                </select>
+            </div>
+
+            <div class="task-selector">
+                <label for="problemSelect">Постановка задачи:</label>
+                <select id="problemSelect">
+                    <option value="axis_centered">1. По осям, центр в 0 (q = n)</option>
+                    <option value="rot_centered">2. С поворотом, центр в 0</option>
+                    <option value="axis_shifted">3. По осям со сдвигом (q = 2n)</option>
+                    <option value="general" selected>4. Произвольный эллипсоид</option>
+                </select>
+            </div>
+
+            <div class="controls">
+                <button id="btnPlayPause" class="primary">▶ Пуск</button>
+                <button id="btnStep">Шаг +1</button>
+                <button id="btnReset">Сброс</button>
+            </div>
+
+            <div class="speed-control">
+                <label for="speedSlider">Скорость: <span id="speedValue">50</span> шагов/сек</label>
+                <input type="range" id="speedSlider" min="1" max="60" value="50">
+            </div>
+
+            <div id="statusBox" class="status-box">Готов к работе</div>
+
+            <div class="metrics">
+                <div class="metric-row">
+                    <span>Итерация: <strong id="valIter">0</strong></span>
+                    <span>Размерность поиска q: <strong id="valQ">—</strong></span>
+                </div>
+                <div class="metric-row">
+                    <span>Уменьшение &Delta;V:</span>
+                    <strong id="valDeltaVol">—</strong>
+                </div>
+                <div class="metric-box highlight">
+                    <div class="box-title">Центр c = (c₁, …, cₙ):</div>
+                    <div id="valCenter" class="vec-text">—</div>
+                </div>
+                <div class="metric-box highlight">
+                    <div class="box-title">Полуоси a = (a₁, …, aₙ):</div>
+                    <div id="valAxes" class="vec-text">—</div>
+                </div>
+                <div class="metric-row highlight">
+                    <span>Гиперобъём V<sub>n</sub>:</span>
+                    <strong id="valVolume">—</strong>
+                </div>
+            </div>
+
+            <div class="legend">
+                <div><span class="dot red"></span> Проекции точек на выбранные оси</div>
+                <div><span class="line orange"></span> Текущий кандидат</div>
+                <div><span class="line green"></span> Лучший допустимый эллипсоид</div>
+                <div><span class="line blue"></span> Выбранный шаг из истории</div>
+            </div>
+        </div>
+
+        <!-- Правая панель: ввод n-мерных точек и история -->
+        <div class="side-panel">
+            <div class="tabs">
+                <button id="tabPoints" class="tab-btn active">Точки (nD)</button>
+                <button id="tabHistory" class="tab-btn">История (<span id="recordCount">0</span>)</button>
+            </div>
+
+            <div id="panePoints" class="tab-pane active">
+                <div class="points-hint">
+                    По одной точке на строку (координаты от -10 до 10 через пробел или <b>;</b>):
+                </div>
+                <textarea id="pointsInput" spellcheck="false"></textarea>
+                <div class="controls secondary-controls">
+                    <button id="btnApplyPoints" class="primary">Применить</button>
+                    <button id="btnRandomPoints">Случайное облако</button>
+                </div>
+            </div>
+
+            <div id="paneHistory" class="tab-pane">
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Итер.</th>
+                                <th>Полуоси (a₁…aₙ)</th>
+                                <th>Объём V<sub>n</sub></th>
+                            </tr>
+                        </thead>
+                        <tbody id="historyBody"></tbody>
+                    </table>
+                </div>
+                <button id="btnExportCsv" class="export-btn">Сохранить в .csv (для Excel)</button>
+            </div>
+        </div>
+    </div>
+
+    <script type="module" src="js/App.js"></script>
+</body>
+</html>

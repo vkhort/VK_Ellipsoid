@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VK_Ellipsoid — Ellipsoid Method (2D, 3D, ND)</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        body {
+            margin: 0;
+            padding: 32px 16px;
+            background: #f0f2f5;
+            color: #1f2937;
+        }
+        .wrapper {
+            max-width: 1060px;
+            margin: 0 auto;
+        }
+        header {
+            background: #ffffff;
+            padding: 28px 32px;
+            border-radius: 14px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+            margin-bottom: 24px;
+        }
+        .header-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 16px;
+            margin-bottom: 10px;
+        }
+        h1 {
+            margin: 0;
+            font-size: 26px;
+            color: #111827;
+        }
+        .lang-switch {
+            display: flex;
+            gap: 4px;
+            background: #f3f4f6;
+            padding: 4px;
+            border-radius: 8px;
+            flex-shrink: 0;
+        }
+        .lang-btn {
+            border: none;
+            background: transparent;
+            padding: 5px 10px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 700;
+            color: #4b5563;
+            cursor: pointer;
+        }
+        .lang-btn.active {
+            background: #ffffff;
+            color: #1d4ed8;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+        }
+        .subtitle {
+            margin: 0;
+            font-size: 15px;
+            line-height: 1.6;
+            color: #4b5563;
+        }
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+        .card {
+            background: #ffffff;
+            border-radius: 14px;
+            padding: 24px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            border-top: 5px solid #2563eb;
+            transition: transform 0.15s, box-shadow 0.15s;
+        }
+        .card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
+        }
+        .card.c3d { border-top-color: #059669; }
+        .card.cnd { border-top-color: #0d9488; }
+        .badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 700;
+            background: #eff6ff;
+            color: #1d4ed8;
+            margin-bottom: 12px;
+        }
+        .card.c3d .badge { background: #ecfdf5; color: #047857; }
+        .card.cnd .badge { background: #f0fdfa; color: #0f766e; }
+        h2 {
+            margin: 0 0 10px 0;
+            font-size: 20px;
+        }
+        p {
+            font-size: 14px;
+            line-height: 1.55;
+            color: #4b5563;
+            margin: 0 0 16px 0;
+        }
+        ul {
+            margin: 0 0 20px 0;
+            padding-left: 18px;
+            font-size: 13px;
+            color: #374151;
+            line-height: 1.6;
+        }
+        .btn {
+            display: block;
+            text-align: center;
+            text-decoration: none;
+            padding: 11px 16px;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 14px;
+            color: #ffffff;
+            background: #2563eb;
+            transition: background 0.15s;
+        }
+        .btn:hover { background: #1d4ed8; }
+        .card.c3d .btn { background: #059669; }
+        .card.c3d .btn:hover { background: #047857; }
+        .card.cnd .btn { background: #0d9488; }
+        .card.cnd .btn:hover { background: #0f766e; }
+        footer {
+            margin-top: 28px;
+            text-align: center;
+            font-size: 13px;
+            color: #6b7280;
+        }
+        .top-actions {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-shrink: 0;
+        }
+        .method-link {
+            text-decoration: none;
+            padding: 6px 12px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 600;
+            color: #1d4ed8;
+            background: #eff6ff;
+            border: 1px solid #bfdbfe;
+            transition: background 0.15s;
+        }
+        .method-link:hover {
+            background: #dbeafe;
+        }
+    </style>
+</head>
+<body>
+    <div class="wrapper">
+        <header>
+            <div class="header-top">
+                <h1 data-i18n="title">VK_Ellipsoid — Minimum Volume Enclosing Ellipsoids (MVEE)</h1>
+                <div class="top-actions">
+                    <a href="./method.html" class="method-link" data-i18n="methodBtn">📖 Method Description</a>
+                    <div class="lang-switch">
+                        <button id="btnEn" class="lang-btn active" onclick="setLang('en')">EN</button>
+                        <button id="btnRu" class="lang-btn" onclick="setLang('ru')">RU</button>
+                    </div>
+                </div>
+            </div>
+            <p class="subtitle" data-i18n="subtitle">
+                Interactive software suite based on the <b>Ellipsoid Method (convex optimization)</b> 
+                for computing minimum-volume enclosing ellipses and ellipsoids (Löwner–John ellipsoids) 
+                in dimensions <b>n = 2, 3, 4, 5, 6</b>.
+            </p>
+        </header>
+
+        <div class="cards">
+            <!-- 2D -->
+            <div class="card">
+                <div>
+                    <span class="badge" data-i18n="b2d">2D Plane • q = 2 … 5</span>
+                    <h2 data-i18n="h2d">2D Simulator (VK_Ellipsoid_2D)</h2>
+                    <p data-i18n="p2d">Interactive point placement within radius R = 10 and step-by-step visualization of cutting planes.</p>
+                    <ul>
+                        <li data-i18n="l2d1">4 formulations: axis-aligned, rotated, shifted, general</li>
+                        <li data-i18n="l2d2">Live candidate, best record, and history inspection</li>
+                        <li data-i18n="l2d3">Export iteration log to .csv for Excel</li>
+                    </ul>
+                </div>
+                <a class="btn" href="./VK_Ellipsoid_2D/index.html" data-i18n="btn2d">Launch 2D Simulator →</a>
+            </div>
+
+            <!-- 3D -->
+            <div class="card c3d">
+                <div>
+                    <span class="badge" data-i18n="b3d">3D Space • q = 3 … 9</span>
+                    <h2 data-i18n="h3d">3D Simulator (VK_Ellipsoid_3d)</h2>
+                    <p data-i18n="p3d">Translucent 3D ellipsoid model with mouse rotation and three synchronized orthogonal projections.</p>
+                    <ul>
+                        <li data-i18n="l3d1">Rotatable 3D scene + X×Y, X×Z, Y×Z projections</li>
+                        <li data-i18n="l3d2">4 problems: axes, rotated (q=6), shifted (q=6), general (q=9)</li>
+                        <li data-i18n="l3d3">3D coordinate editor (X, Y, Z) and volume history</li>
+                    </ul>
+                </div>
+                <a class="btn" href="./VK_Ellipsoid_3d/index.html" data-i18n="btn3d">Launch 3D Simulator →</a>
+            </div>
+
+            <!-- ND -->
+            <div class="card cnd">
+                <div>
+                    <span class="badge" data-i18n="bnd">High-Dimensional • n = 4 … 6</span>
+                    <h2 data-i18n="hnd">nD Solver (VK_Ellipsoid_ND)</h2>
+                    <p data-i18n="pnd">General-purpose solver for high-dimensional spaces (up to q = 27 optimization variables).</p>
+                    <ul>
+                        <li data-i18n="lnd1">4 configurable 2D projection views for any axis pairs</li>
+                        <li data-i18n="lnd2">Cholesky decomposition &amp; Jacobi eigensolver for n × n</li>
+                        <li data-i18n="lnd3">Batch point input and CSV export for Excel</li>
+                    </ul>
+                </div>
+                <a class="btn" href="./VK_Ellipsoid_ND/index.html" data-i18n="btnnd">Launch nD Solver →</a>
+            </div>
+        </div>
+
+        <footer data-i18n="footer">
+            Ellipsoid Method • Convex Optimization • Pure Vanilla JavaScript (ES6 Modules), Zero Dependencies
+        </footer>
+    </div>
+
+    <script>
+        const i18n = {
+            en: {
+                title: "VK_Ellipsoid — Minimum Volume Enclosing Ellipsoids (MVEE)",
+                subtitle: "Interactive software suite based on the <b>Ellipsoid Method (convex optimization)</b> for computing minimum-volume enclosing ellipses and ellipsoids (Löwner–John ellipsoids) in dimensions <b>n = 2, 3, 4, 5, 6</b>.",
+                methodBtn: "📖 Method Description",
+                b2d: "2D Plane • q = 2 … 5",
+                h2d: "2D Simulator (VK_Ellipsoid_2D)",
+                p2d: "Interactive point placement within radius R = 10 and step-by-step visualization of cutting planes.",
+                l2d1: "4 formulations: axis-aligned, rotated, shifted, general",
+                l2d2: "Live candidate, best record, and history inspection",
+                l2d3: "Export iteration log to .csv for Excel",
+                btn2d: "Launch 2D Simulator →",
+                b3d: "3D Space • q = 3 … 9",
+                h3d: "3D Simulator (VK_Ellipsoid_3d)",
+                p3d: "Translucent 3D ellipsoid model with mouse rotation and three synchronized orthogonal projections.",
+                l3d1: "Rotatable 3D scene + X×Y, X×Z, Y×Z projections",
+                l3d2: "4 problems: axes, rotated (q=6), shifted (q=6), general (q=9)",
+                l3d3: "3D coordinate editor (X, Y, Z) and volume history",
+                btn3d: "Launch 3D Simulator →",
+                bnd: "High-Dimensional • n = 4 … 6",
+                hnd: "nD Solver (VK_Ellipsoid_ND)",
+                pnd: "General-purpose solver for high-dimensional spaces (up to q = 27 optimization variables).",
+                lnd1: "4 configurable 2D projection views for any axis pairs",
+                lnd2: "Cholesky decomposition & Jacobi eigensolver for n × n",
+                lnd3: "Batch point input and CSV export for Excel",
+                btnnd: "Launch nD Solver →",
+                footer: "Ellipsoid Method • Convex Optimization • Pure Vanilla JavaScript (ES6 Modules), Zero Dependencies"
+            },
+            ru: {
+                title: "VK_Ellipsoid — Построение охватывающих эллипсоидов минимального объёма",
+                methodBtn: "📖 Описание метода",
+                subtitle: "Интерактивный программный комплекс на базе <b>метода эллипсоидов (выпуклая оптимизация)</b> для поиска описанного эллипса и эллипсоида минимального объёма (MVEE / эллипсоид Лёвнера — Джона) в пространствах размерности <b>n = 2, 3, 4, 5, 6</b>.",
+                b2d: "Плоскость • q = 2 … 5",
+                h2d: "2D-симулятор (VK_Ellipsoid_2D)",
+                p2d: "Интерактивная расстановка точек мышкой на плоскости в круге R = 10 и пошаговая визуализация отсечений.",
+                l2d1: "4 постановки: оси, поворот, сдвиг, общий случай",
+                l2d2: "Отображение кандидата, рекорда и выбора из списка",
+                l2d3: "Экспорт журнала итераций в .csv для Excel",
+                btn2d: "Открыть 2D-версию →",
+                b3d: "Пространство • q = 3 … 9",
+                h3d: "3D-симулятор (VK_Ellipsoid_3d)",
+                p3d: "Объёмная полупрозрачная модель эллипсоида с вращением мышкой и тремя ортогональными проекциями.",
+                l3d1: "Вращаемая 3D-сцена + проекции X×Y, X×Z, Y×Z",
+                l3d2: "4 задачи: оси, поворот (q=6), сдвиг (q=6), общий (q=9)",
+                l3d3: "Редактор координат (X, Y, Z) и история сжатия",
+                btn3d: "Открыть 3D-версию →",
+                bnd: "Многомерный • n = 4 … 6",
+                hnd: "nD-решатель (VK_Ellipsoid_ND)",
+                pnd: "Универсальный вычислитель для пространств высокой размерности (до q = 27 переменных).",
+                lnd1: "4 настраиваемых окна проекций на любые пары осей",
+                lnd2: "Разложение Холецкого и метод Якоби для n × n",
+                lnd3: "Пакетный ввод точек и выгрузка в Excel",
+                btnnd: "Открыть nD-версию →",
+                footer: "Метод эллипсоидов • Выпуклая оптимизация • Чистый JavaScript (ES6 Modules) без внешних зависимостей"
+            }
+        };
+
+        function setLang(lang) {
+            document.documentElement.lang = lang;
+            document.getElementById('btnEn').classList.toggle('active', lang === 'en');
+            document.getElementById('btnRu').classList.toggle('active', lang === 'ru');
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                const key = el.getAttribute('data-i18n');
+                if (i18n[lang][key]) el.innerHTML = i18n[lang][key];
+            });
+        }
+    </script>
+</body>
+</html>

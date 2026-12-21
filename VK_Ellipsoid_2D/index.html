@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VK_Ellipsoid — Метод эллипсоидов на плоскости</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <div class="canvas-panel">
+            <canvas id="planeCanvas" width="600" height="600"></canvas>
+            <div class="hint">
+                <b>ЛКМ</b> внутри круга R=10 — добавить точку &nbsp;|&nbsp; 
+                <b>ПКМ</b> по точке — удалить
+            </div>
+        </div>
+
+        <div class="control-panel">
+<a href="../index.html" style="display:inline-block; margin-bottom:10px; font-size:13px; color:#2563eb; text-decoration:none; font-weight:600;">← На главную (выбор размерности)</a>
+            <h2>VK_Ellipsoid</h2>
+
+            <div class="task-selector">
+                <select id="problemSelect">
+                    <option value="axis_centered">1. Эллипс центр (0, 0), оси X, Y (q = 2)</option>
+                    <option value="rot_centered">2. Эллипс центр (0, 0), поворот (q = 3)</option>
+                    <option value="axis_shifted">3. Эллипс оси X, Y, сдвиг (q = 4)</option>
+                    <option value="general" selected>4. Эллипс общий случай (q = 5)</option>
+                </select>
+            </div>
+            
+            <div class="controls">
+                <button id="btnPlayPause" class="primary">▶ Пуск</button>
+                <button id="btnStep">Шаг +1</button>
+                <button id="btnReset">Сброс</button>
+            </div>
+
+            <div class="speed-control">
+                <label for="speedSlider">Скорость: <span id="speedValue">30</span> шагов/сек</label>
+                <input type="range" id="speedSlider" min="1" max="60" value="30">
+            </div>
+
+            <div class="controls secondary-controls">
+                <button id="btnPreset">Пример точек</button>
+                <button id="btnClear" class="danger">Очистить всё</button>
+            </div>
+
+            <div id="statusBox" class="status-box">Готов к работе</div>
+
+            <div class="metrics">
+                <div class="metric-row">
+                    <span>Итерация: <strong id="valIter">0</strong></span>
+                    <span>Уменьшение &Delta;S: <strong id="valDeltaArea">—</strong></span>
+                </div>
+                <div class="metric-row">
+                    <span>Состояние центра &beta;<sub>k</sub>:</span>
+                    <strong id="valState">—</strong>
+                </div>
+                <div class="metric-row highlight">
+                    <span>Центр: <strong id="valCenter">—</strong></span>
+                    <span>Угол: <strong id="valAngle">—</strong></span>
+                </div>
+                <div class="metric-row highlight">
+                    <span>Полуоси (a, b): <strong id="valBest">—</strong></span>
+                    <span>Площадь S: <strong id="valArea">—</strong></span>
+                </div>
+            </div>
+
+            <div class="history-section">
+                <div class="history-header">
+                    <span>История рекордов (клик — синий эллипс):</span>
+                </div>
+                <div class="history-table-wrap">
+                    <table id="historyTable">
+                        <thead>
+                            <tr>
+                                <th>Шаг</th>
+                                <th>Центр (cx, cy)</th>
+                                <th>a</th>
+                                <th>b</th>
+                                <th>Угол</th>
+                                <th>S</th>
+                            </tr>
+                        </thead>
+                        <tbody id="historyBody"></tbody>
+                    </table>
+                </div>
+                <button id="btnExportCsv" class="export-btn">💾 Save to .csv (для Excel)</button>
+            </div>
+
+            <div class="legend">
+                <div><span class="dot red"></span> Точки &nbsp; <span class="line orange"></span> Кандидат &nbsp; <span class="line green"></span> Рекорд &nbsp; <span class="line blue"></span> Выбранный в списке</div>
+            </div>
+        </div>
+    </div>
+
+    <script type="module" src="js/App.js"></script>
+</body>
+</html>
