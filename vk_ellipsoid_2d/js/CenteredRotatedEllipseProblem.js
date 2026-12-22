@@ -89,7 +89,14 @@ export class CenteredRotatedEllipseProblem {
 
         const a = 1.0 / Math.sqrt(lambdaMin);
         const b = 1.0 / Math.sqrt(lambdaMax);
-        const angleRad = 0.5 * Math.atan2(2.0 * B12, B11 - B22);
+//        const angleRad = 0.5 * Math.atan2(2.0 * B12, B11 - B22);
+        // Угол именно БОЛЬШОЙ полуоси (собственного вектора для lambdaMin):
+        let angleRad;
+        if (Math.abs(B12) > 1e-13) {
+            angleRad = Math.atan2(lambdaMin - B11, B12);
+        } else {
+            angleRad = (B11 <= B22) ? 0.0 : Math.PI / 2;
+        }
 
         return {
             centerX: 0.0,
@@ -101,4 +108,38 @@ export class CenteredRotatedEllipseProblem {
             area: Math.PI * a * b
         };
     }
+
+        projectToBoundary(beta) {
+        const raw = this.decodeSolution(beta);
+        if (!raw) return null;
+
+        const cosA = Math.cos(raw.angleRad);
+        const sinA = Math.sin(raw.angleRad);
+        const a2 = raw.semiAxisA * raw.semiAxisA;
+        const b2 = raw.semiAxisB * raw.semiAxisB;
+
+        let maxNormSq = 0.0;
+        for (const p of this.points) {
+            const u = p.x * cosA + p.y * sinA;
+            const v = -p.x * sinA + p.y * cosA;
+            const dSq = (u * u) / a2 + (v * v) / b2;
+            if (dSq > maxNormSq) maxNormSq = dSq;
+        }
+
+        if (maxNormSq <= 1e-12) return null;
+        const s = Math.sqrt(maxNormSq);
+        const a = raw.semiAxisA * s;
+        const b = raw.semiAxisB * s;
+
+        return {
+            centerX: 0.0,
+            centerY: 0.0,
+            semiAxisA: a,
+            semiAxisB: b,
+            angleRad: raw.angleRad,
+            angleDeg: raw.angleDeg,
+            area: Math.PI * a * b
+        };
+    }
+
 }
