@@ -5,6 +5,7 @@ import { GeneralEllipsoid3DProblem } from './GeneralEllipsoid3DProblem.js';
 import { EllipsoidSolver } from './EllipsoidSolver.js';
 import { Canvas3DRenderer } from './Canvas3DRenderer.js';
 import { Projection2DView } from './Projection2DView.js';
+import { IdealEllipsoid3DCalculator } from './IdealEllipsoid3DCalculator.js';
 
 class App3D {
     constructor() {
@@ -186,7 +187,7 @@ class App3D {
             this.lastSnapshot = null;
             this.setStatus('Недостаточно некомпланарных точек для выбранной 3D-задачи.');
             this.updateMetrics(null);
-            this.renderer.render(this.points, null, null, null);
+            this.updateIdealMetrics(null); this.redrawCanvas(null);
             return;
         }
 
@@ -236,7 +237,7 @@ class App3D {
 
     isValidVisualEllipsoid(ell) {
         if (!ell || !Number.isFinite(ell.volume)) return false;
-        if (ell.semiAxisA > 50.0 || ell.semiAxisB > 50.0 || ell.semiAxisC > 50.0) return false;
+        if (!ell.axes || ell.axes.length < 3) return false;
 
         const a2 = ell.semiAxisA * ell.semiAxisA;
         const b2 = ell.semiAxisB * ell.semiAxisB;
@@ -262,7 +263,7 @@ class App3D {
     processAndRender() {
         if (!this.lastSnapshot) {
             this.updateMetrics(null);
-            this.renderer.render(this.points, null, null, null);
+            this.updateIdealMetrics(null); this.redrawCanvas(null);
             return;
         }
 
@@ -349,11 +350,54 @@ class App3D {
         const selectedEll = (this.selectedRecordIndex >= 0 && this.records[this.selectedRecordIndex])
             ? this.records[this.selectedRecordIndex].ellipsoid
             : null;
-        this.renderer.render(this.points, currentCandidate, this.bestVisualEllipsoid, selectedEll);
+
+        let idealResult = null;
+        let idealEll = null;
+        try {
+            const targetEll = selectedEll || this.bestVisualEllipsoid;
+            idealResult = IdealEllipsoid3DCalculator.compute(
+                this.problemSelect.value,
+                this.points,
+                targetEll
+            );
+            this.updateIdealMetrics(idealResult);
+            idealEll = (idealResult && idealResult.ready) ? idealResult.ellipsoid : null;
+        } catch (err) {
+            console.warn('IdealEllipsoid3D error:', err);
+            this.updateIdealMetrics(null);
+        }
+
+        this.renderer.render(this.points, currentCandidate, this.bestVisualEllipsoid, selectedEll, idealResult);
         for (const pv of this.projViews) {
-            pv.render(this.points, currentCandidate, this.bestVisualEllipsoid, selectedEll);
+            pv.render(this.points, currentCandidate, this.bestVisualEllipsoid, selectedEll, idealEll);
         }
     }
+
+    updateIdealMetrics(res) {
+        const elPts    = document.getElementById('idealPoints');
+        const elCenter = document.getElementById('idealCenter');
+        const elAxes   = document.getElementById('idealAxes');
+        const elVol    = document.getElementById('idealVolume');
+
+        if (!res || !res.ready) {
+            elPts.textContent = (res && res.required > 0)
+                ? `на границе ${res.found} из ${res.required}`
+                : '—';
+            elCenter.textContent = '—';
+            elAxes.textContent = '—';
+            elVol.textContent = '—';
+            return;
+        }
+
+        const e = res.ellipsoid;
+        elPts.textContent = res.supportPoints
+            .map(p => `(${p.x.toFixed(1)}, ${p.y.toFixed(1)}, ${p.z.toFixed(1)})`)
+            .join('  ');
+        elCenter.textContent = `(${e.center.x.toFixed(2)}, ${e.center.y.toFixed(2)}, ${e.center.z.toFixed(2)})`;
+        elAxes.textContent = `(${e.semiAxisA.toFixed(3)}, ${e.semiAxisB.toFixed(3)}, ${e.semiAxisC.toFixed(3)})`;
+        elVol.textContent = e.volume.toFixed(3);
+    }
+
 
     exportToCsv() {
         const source = this.allSteps.length > 0 ? this.allSteps : this.records;

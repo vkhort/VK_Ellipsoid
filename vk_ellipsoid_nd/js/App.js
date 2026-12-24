@@ -4,6 +4,7 @@ import { ShiftedAxisEllipsoidNDProblem } from './ShiftedAxisEllipsoidNDProblem.j
 import { GeneralEllipsoidNDProblem } from './GeneralEllipsoidNDProblem.js';
 import { EllipsoidSolver } from './EllipsoidSolver.js';
 import { CanvasNDRenderer } from './CanvasNDRenderer.js';
+import { SteinerEllipsoidNDCalculator } from './SteinerEllipsoidNDCalculator.js';
 
 class AppND {
     constructor() {
@@ -395,9 +396,47 @@ class AppND {
             ? this.records[this.selectedRecordIndex].ellipsoid
             : null;
 
-        for (const r of this.renderers) {
-            r.render(this.points, currentCandidate, this.bestVisualEllipsoid, selectedEll);
+        let steinerResult = null;
+        try {
+            const targetEll = selectedEll || this.bestVisualEllipsoid;
+            steinerResult = SteinerEllipsoidNDCalculator.compute(
+                this.n,
+                this.problemSelect.value,
+                this.points,
+                targetEll
+            );
+            this.updateSteinerMetrics(steinerResult);
+        } catch (err) {
+            console.warn('SteinerEllipsoidND error:', err);
+            this.updateSteinerMetrics(null);
         }
+
+        for (const r of this.renderers) {
+            r.render(this.points, currentCandidate, this.bestVisualEllipsoid, selectedEll, steinerResult);
+        }
+    }
+
+    updateSteinerMetrics(res) {
+        const elPts    = document.getElementById('steinerPoints');
+        const elCenter = document.getElementById('steinerCenter');
+        const elAxes   = document.getElementById('steinerAxes');
+        const elVol    = document.getElementById('steinerVolume');
+
+        if (!res || !res.ready) {
+            elPts.textContent = (res && res.required > 0)
+                ? `на границе ${res.found} из ${res.required}`
+                : '—';
+            elCenter.textContent = '—';
+            elAxes.textContent = '—';
+            elVol.textContent = '—';
+            return;
+        }
+
+        const e = res.ellipsoid;
+        elPts.textContent = res.supportItems.map(it => `#${it.index}`).join(', ');
+        elCenter.textContent = '(' + Array.from(e.center).map(v => v.toFixed(2)).join(', ') + ')';
+        elAxes.textContent   = '(' + Array.from(e.semiAxes).map(v => v.toFixed(3)).join(', ') + ')';
+        elVol.textContent    = e.volume.toFixed(4);
     }
 
     exportToCsv() {

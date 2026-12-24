@@ -104,10 +104,31 @@
             </div>
 
             <div class="legend">
-                <div><span class="dot red"></span> Проекции точек на выбранные оси</div>
-                <div><span class="line orange"></span> Текущий кандидат</div>
+                <div><span class="dot red"></span> Заданные точки в &Ropf;<sup>n</sup></div>
+                <div><span class="line orange"></span> Текущий кандидат (проекция)</div>
                 <div><span class="line green"></span> Лучший допустимый эллипсоид</div>
-                <div><span class="line blue"></span> Выбранный шаг из истории</div>
+                <div><span class="line blue"></span> Выбранный эллипсоид из истории</div>
+                <div><span class="line purple"></span> Steiner Ellipsoid for selected points</div>
+            </div>
+
+            <div class="ideal-box">
+                <div class="ideal-header">Steiner Ellipsoid for selected points (Эллипсоид Штейнера)</div>
+                <div class="ideal-row">
+                    <span>Опорные точки (#):</span>
+                    <strong id="steinerPoints">—</strong>
+                </div>
+                <div class="ideal-row">
+                    <span>Центр c:</span>
+                    <strong id="steinerCenter">—</strong>
+                </div>
+                <div class="ideal-row">
+                    <span>Полуоси a<sub>i</sub>:</span>
+                    <strong id="steinerAxes">—</strong>
+                </div>
+                <div class="ideal-row">
+                    <span>Гиперобъём V<sub>n</sub>:</span>
+                    <strong id="steinerVolume">—</strong>
+                </div>
             </div>
         </div>
 

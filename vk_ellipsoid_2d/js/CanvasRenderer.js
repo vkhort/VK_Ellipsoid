@@ -29,7 +29,7 @@ export class CanvasRenderer {
         };
     }
 
-    render(points, currentEllipse, bestEllipse, selectedEllipse = null) {
+render(points, currentEllipse, bestEllipse, selectedEllipse = null, idealResult = null) {
         const ctx = this.ctx;
         const w = this.canvas.width;
         const h = this.canvas.height;
@@ -95,6 +95,18 @@ export class CanvasRenderer {
         if (selectedEllipse) {
             this.drawEllipse(selectedEllipse, '#2563eb', 3, [], true);
         }
+
+if (idealResult && idealResult.ready && idealResult.ellipse) {
+    this.drawEllipse(idealResult.ellipse, '#7c3aed', 2.0, [6, 3], true);
+    for (const sp of idealResult.supportPoints) {
+        const scr = this.toScreen(sp.x, sp.y);
+        ctx.strokeStyle = '#7c3aed';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.arc(scr.px, scr.py, 7.5, 0, 2 * Math.PI);
+        ctx.stroke();
+    }
+}
 
         // 7. Точки
         for (const p of points) {

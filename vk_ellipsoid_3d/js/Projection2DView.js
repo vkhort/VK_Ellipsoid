@@ -53,7 +53,7 @@ export class Projection2DView {
         };
     }
 
-    render(points, currentEll, bestEll, selectedEll) {
+    render(points, currentEll, bestEll, selectedEll, idealEll = null) {
         const ctx = this.ctx;
         const w = this.canvas.width, h = this.canvas.height;
         const cx = w / 2, cy = h / 2;
@@ -85,6 +85,7 @@ export class Projection2DView {
         this.drawEll(this.projectEllipsoid(currentEll), '#f97316', 1.4, [4, 3]);
         this.drawEll(this.projectEllipsoid(bestEll), '#059669', 2.0, []);
         this.drawEll(this.projectEllipsoid(selectedEll), '#2563eb', 2.0, []);
+        this.drawEll(this.projectEllipsoid(idealEll), '#7c3aed', 1.8, [5, 3]);
 
         for (const p of points) {
             const arr = [p.x, p.y, p.z];

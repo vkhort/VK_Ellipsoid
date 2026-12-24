@@ -4,6 +4,7 @@ import { ShiftedAxisEllipseProblem } from './ShiftedAxisEllipseProblem.js';
 import { GeneralEllipse2DProblem } from './GeneralEllipse2DProblem.js';
 import { EllipsoidSolver } from './EllipsoidSolver.js';
 import { CanvasRenderer } from './CanvasRenderer.js';
+import { IdealEllipseCalculator } from './IdealEllipseCalculator.js';
 
 class App {
     constructor() {
@@ -365,12 +366,50 @@ class App {
         wrapper.scrollTop = wrapper.scrollHeight;
     }
 
-    redrawCanvas(currentCandidate) {
-        const selectedEll = (this.selectedRecordIndex >= 0 && this.records[this.selectedRecordIndex])
-            ? this.records[this.selectedRecordIndex].ellipsoid
-            : null;
-        this.renderer.render(this.points, currentCandidate, this.bestVisualEllipsoid, selectedEll);
+redrawCanvas(currentCandidate) {
+    const selectedEll = (this.selectedRecordIndex >= 0 && this.records[this.selectedRecordIndex])
+        ? this.records[this.selectedRecordIndex].ellipsoid
+        : null;
+
+    // Если выбрана строка в истории — считаем для неё, иначе — для последнего рекорда
+    const targetEll = selectedEll || this.bestVisualEllipsoid;
+    const idealResult = IdealEllipseCalculator.compute(
+        this.problemSelect.value,
+        this.points,
+        targetEll
+    );
+
+    this.updateIdealMetrics(idealResult);
+    this.renderer.render(this.points, currentCandidate, this.bestVisualEllipsoid, selectedEll, idealResult);
+}
+
+updateIdealMetrics(res) {
+    const elPts    = document.getElementById('idealPoints');
+    const elCenter = document.getElementById('idealCenter');
+    const elAngle  = document.getElementById('idealAngle');
+    const elAxes   = document.getElementById('idealAxes');
+    const elArea   = document.getElementById('idealArea');
+
+    if (!res || !res.ready) {
+        elPts.textContent = (res && res.required > 0)
+            ? `на границе ${res.found} из ${res.required}`
+            : '—';
+        elCenter.textContent = '—';
+        elAngle.textContent = '—';
+        elAxes.textContent = '—';
+        elArea.textContent = '—';
+        return;
     }
+
+    const e = res.ellipse;
+    elPts.textContent = res.supportPoints
+        .map(p => `(${p.x.toFixed(1)}, ${p.y.toFixed(1)})`)
+        .join(' ');
+    elCenter.textContent = `(${e.centerX.toFixed(3)}, ${e.centerY.toFixed(3)})`;
+    elAngle.textContent = `${e.angleDeg.toFixed(2)}°`;
+    elAxes.textContent = `(${e.semiAxisA.toFixed(4)}, ${e.semiAxisB.toFixed(4)})`;
+    elArea.textContent = e.area.toFixed(4);
+}
 
     exportToCsv() {
         const source = this.allSteps.length > 0 ? this.allSteps : this.records;

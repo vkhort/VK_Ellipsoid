@@ -58,7 +58,7 @@ export class CanvasNDRenderer {
         return { centerX: cx, centerY: cy, semiAxisA: a, semiAxisB: b, angleRad };
     }
 
-    render(points, currentEllipsoid, bestEllipsoid, selectedEllipsoid = null) {
+    render(points, currentEllipsoid, bestEllipsoid, selectedEllipsoid = null, steinerResult = null) {
         const ctx = this.ctx;
         const w = this.canvas.width;
         const h = this.canvas.height;
@@ -122,6 +122,12 @@ export class CanvasNDRenderer {
             this.drawEllipse2D(projSel, '#2563eb', 2.5, [], true);
         }
 
+        const steinerEll = (steinerResult && steinerResult.ready) ? steinerResult.ellipsoid : null;
+        const projSteiner = this.projectEllipsoidTo2D(steinerEll);
+        if (projSteiner) {
+            this.drawEllipse2D(projSteiner, '#7c3aed', 2.0, [5, 3], true);
+        }
+
         // 5. Проекции точек (p[axisI], p[axisJ])
         for (const p of points) {
             if (this.axisI >= p.length || this.axisJ >= p.length) continue;
@@ -130,6 +136,19 @@ export class CanvasNDRenderer {
             ctx.beginPath();
             ctx.arc(scr.px, scr.py, 4, 0, 2 * Math.PI);
             ctx.fill();
+        }
+
+        if (steinerResult && steinerResult.ready && steinerResult.supportItems) {
+            for (const item of steinerResult.supportItems) {
+                const p = item.p;
+                if (this.axisI >= p.length || this.axisJ >= p.length) continue;
+                const scr = this.toScreen(p[this.axisI], p[this.axisJ]);
+                ctx.strokeStyle = '#7c3aed';
+                ctx.lineWidth = 2.5;
+                ctx.beginPath();
+                ctx.arc(scr.px, scr.py, 7.5, 0, 2 * Math.PI);
+                ctx.stroke();
+            }
         }
     }
 

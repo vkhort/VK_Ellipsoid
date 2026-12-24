@@ -315,3 +315,44 @@ tbody tr.selected {
     color: #374151;
     margin-bottom: 4px;
 }
+
+.side-panel {
+    height: 825px;
+}
+
+.line.purple {
+    width: 18px;
+    border-top: 2px dashed #7c3aed;
+}
+
+.ideal-box {
+    margin-top: 12px;
+    padding: 10px;
+    border-radius: 8px;
+    background: #f5f3ff;
+    border: 1px solid #ddd6fe;
+    color: #4c1d95;
+    font-size: 12px;
+}
+
+.ideal-header {
+    font-weight: 700;
+    font-size: 13px;
+    margin-bottom: 6px;
+    color: #5b21b6;
+}
+
+.ideal-pts-list {
+    font-family: monospace;
+    font-size: 11px;
+    margin: 3px 0 6px 0;
+    word-break: break-word;
+    font-weight: 600;
+}
+
+.ideal-row {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 4px;
+    font-family: monospace;
+}

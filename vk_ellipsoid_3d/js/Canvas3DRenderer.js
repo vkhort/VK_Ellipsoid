@@ -11,7 +11,7 @@ export class Canvas3DRenderer {
 
         this.isDragging = false;
         this.lastMouse = { x: 0, y: 0 };
-        this.lastScene = { points: [], current: null, best: null, selected: null };
+        this.lastScene = { points: [], current: null, best: null, selected: null, ideal: null };
 
         this.bindCameraControls();
     }
@@ -40,7 +40,8 @@ export class Canvas3DRenderer {
                 this.lastScene.points,
                 this.lastScene.current,
                 this.lastScene.best,
-                this.lastScene.selected
+                this.lastScene.selected,
+                this.lastScene.ideal
             );
         });
 
@@ -52,7 +53,8 @@ export class Canvas3DRenderer {
                 this.lastScene.points,
                 this.lastScene.current,
                 this.lastScene.best,
-                this.lastScene.selected
+                this.lastScene.selected,
+                this.lastScene.ideal
             );
         }, { passive: false });
     }
@@ -82,12 +84,13 @@ export class Canvas3DRenderer {
         };
     }
 
-    render(points, currentEllipsoid, bestEllipsoid, selectedEllipsoid = null) {
+    render(points, currentEllipsoid, bestEllipsoid, selectedEllipsoid = null, idealResult = null) {
         this.lastScene = {
             points: points || [],
             current: currentEllipsoid,
             best: bestEllipsoid,
-            selected: selectedEllipsoid
+            selected: selectedEllipsoid,
+            ideal: idealResult
         };
 
         const ctx = this.ctx;
@@ -137,7 +140,20 @@ export class Canvas3DRenderer {
                 this.drawPoint(item);
             }
         }
+
+        // 4. Подсвечиваем опорные точки идеального эллипсоида фиолетовыми кольцами
+        if (idealResult && idealResult.ready && idealResult.supportPoints) {
+            for (const sp of idealResult.supportPoints) {
+                const projPt = this.project(sp.x, sp.y, sp.z);
+                ctx.strokeStyle = '#7c3aed';
+                ctx.lineWidth = 2.5;
+                ctx.beginPath();
+                ctx.arc(projPt.px, projPt.py, 8, 0, 2 * Math.PI);
+                ctx.stroke();
+            }
+        }
     }
+
     drawAxesAndGrid() {
         const ctx = this.ctx;
         const R = this.maxBound;
@@ -187,7 +203,8 @@ export class Canvas3DRenderer {
 
     // Перевод локальной точки эллипсоида (u, v, w) в мировые координаты (x, y, z)
     evalEllipsoidPoint(ell, u, v, w) {
-        const e0 = ell.axes[0], e1 = ell.axes[1], e2 = ell.axes[2];
+        const axes = ell.axes || [[1, 0, 0], [0, 1, 0], [0, 0, 1]];
+        const e0 = axes[0], e1 = axes[1], e2 = axes[2];
         return {
             x: ell.center.x + u * e0[0] + v * e1[0] + w * e2[0],
             y: ell.center.y + u * e0[1] + v * e1[1] + w * e2[1],

@@ -320,3 +320,42 @@ tbody tr.selected {
     color: #1e3a8a;
     font-weight: bold;
 }
+
+.side-panel {
+    height: 825px;
+}
+
+.line.purple {
+    width: 18px;
+    border-top: 2px dashed #7c3aed;
+}
+
+.ideal-box {
+    margin-top: 12px;
+    padding: 10px;
+    border-radius: 8px;
+    background: #f5f3ff;
+    border: 1px solid #ddd6fe;
+    color: #4c1d95;
+    font-size: 12px;
+}
+
+.ideal-header {
+    font-weight: 700;
+    font-size: 13px;
+    margin-bottom: 6px;
+    color: #5b21b6;
+}
+
+.ideal-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: 4px;
+    font-family: monospace;
+}
+
+.ideal-row strong {
+    text-align: right;
+    word-break: break-all;
+}
