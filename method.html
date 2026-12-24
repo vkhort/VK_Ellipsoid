@@ -143,6 +143,20 @@
                     </tbody>
                 </table>
 
+                <h2>Steiner Ellipsoid for Selected Points</h2>
+                <p>
+                    In addition to iterative convex optimization, the software suite computes an analytical <strong>Steiner Ellipsoid for selected points</strong> based on the most spread active points located near the boundary of the current ellipsoid:
+                </p>
+                <ul>
+                    <li><strong>Axis-aligned centered (<em>q = n</em>):</strong> 1 support point $P_1$; semi-axes $a_i = \sqrt{n}\,|x_{1,i}|$.</li>
+                    <li><strong>Axis-aligned shifted (<em>q = 2n</em>):</strong> 2 support points $P_1, P_2$; center $c = \frac{P_1 + P_2}{2}$, semi-axes $a_i = \frac{\sqrt{n}}{2}\,|x_{2,i} - x_{1,i}|$.</li>
+                    <li><strong>Centered rotated (<em>q = n(n+1)/2</em>):</strong> $n$ support points maximizing $|\det[P_1, \dots, P_n]|$; shape matrix $A = \left(\sum_{m=1}^n P_m P_m^T\right)^{-1}$.</li>
+                    <li><strong>General case (<em>q = n(n+3)/2</em>):</strong> $n+1$ support points maximizing the simplex volume; center at the centroid $c = \frac{1}{n+1}\sum_{m=1}^{n+1} P_m$ and shape matrix $A = \left(\frac{n}{n+1}\sum_{m=1}^{n+1} (P_m - c)(P_m - c)^T\right)^{-1}$.</li>
+                </ul>
+                <p>
+                    <strong>Key Geometric Insight:</strong> By John's theorem, the true minimum-volume enclosing ellipsoid in $\mathbb{R}^n$ is supported by $r$ boundary points where $n + 1 \le r \le \frac{n(n+3)}{2}$. When $r = n + 1$, the convex optimization trajectory converges directly to the simplicial Steiner ellipsoid. When $r > n + 1$ (e.g., 4 or 5 active vertices in 2D), no $(n+1)$-point Steiner ellipsoid can enclose the entire point cloud, whereas the Ellipsoid Method automatically captures all active constraints and finds the true global optimum.
+                </p>
+
                 <h2>4. Ellipsoid Cutting-Plane Algorithm</h2>
                 <p>Starting from an initial ball $E_0 = (\\beta_0, H_0)$ enclosing the feasible polytope in $\\mathbb{R}^q$, at each iteration $k$ the oracle evaluates the center $\\beta_k$:</p>
                 <p>1. If $B_k \\not\\succ 0$ or a point $x^{(i)}$ violates the quadratic bound, a separating hyperplane $g_k^T (\\beta - \\beta_k) \\le 0$ is constructed from the violated constraint.<br>
@@ -192,6 +206,20 @@
                         <tr><td>4. Произвольный эллипсоид (общий случай)</td><td>Полная симметричная $B \\succ 0$, произвольный $b$</td><td>$q = \\frac{n(n+1)}{2} + n$</td></tr>
                     </tbody>
                 </table>
+
+                <h2>Steiner Ellipsoid for Selected Points (Эллипсоид Штейнера для выбранных точек)</h2>
+                <p>
+                    Наряду с итерационной выпуклой оптимизацией комплекс вычисляет аналитический <strong>эллипсоид Штейнера для выбранных точек</strong>, отбирая наиболее разнесённые (образующие симплекс максимального объёма) опорные точки у границы текущего эллипсоида:
+                </p>
+                <ul>
+                    <li><strong>Оси по координатам, центр в нуле (<em>q = n</em>):</strong> 1 опорная точка $P_1$; полуоси $a_i = \sqrt{n}\,|x_{1,i}|$.</li>
+                    <li><strong>Оси по координатам, сдвиг центра (<em>q = 2n</em>):</strong> 2 опорные точки $P_1, P_2$; центр $c = \frac{P_1 + P_2}{2}$, полуоси $a_i = \frac{\sqrt{n}}{2}\,|x_{2,i} - x_{1,i}|$.</li>
+                    <li><strong>Поворот, центр в нуле (<em>q = n(n+1)/2</em>):</strong> $n$ опорных точек с максимальным определителем $|\det[P_1, \dots, P_n]|$; матрица формы $A = \left(\sum_{m=1}^n P_m P_m^T\right)^{-1}$.</li>
+                    <li><strong>Общий случай (<em>q = n(n+3)/2</em>):</strong> $n+1$ опорных точек, образующих симплекс максимального объёма; центр совпадает с центром тяжести $c = \frac{1}{n+1}\sum_{m=1}^{n+1} P_m$, матрица формы $A = \left(\frac{n}{n+1}\sum_{m=1}^{n+1} (P_m - c)(P_m - c)^T\right)^{-1}$.</li>
+                </ul>
+                <p>
+                    <strong>Важный геометрический вывод:</strong> По теореме Джона оптимальный охватывающий эллипсоид минимального объёма в $\mathbb{R}^n$ опирается на $r$ граничных точек, где $n + 1 \le r \le \frac{n(n+3)}{2}$. Если оптимум определяется ровно $n + 1$ точками, метод эллипсоидов сходится точно к симплициальному эллипсоиду Штейнера. Если же активных опорных точек больше ($r > n + 1$, например 4 или 5 точек на плоскости), ни один эллипсоид Штейнера по $n + 1$ точкам не способен накрыть всё облако целиком — в то время как метод эллипсоидов автоматически учитывает все активные ограничения и находит истинный глобальный минимум.
+                </p>
 
                 <h2>4. Алгоритм отсечений (метод эллипсоидов)</h2>
                 <p>Начиная с начального шара $E_0 = (\\beta_0, H_0)$ в $\\mathbb{R}^q$, содержащего допустимый многогранник, на каждом шаге $k$ оракул проверяет текущий центр $\\beta_k$:</p>
