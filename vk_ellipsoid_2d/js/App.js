@@ -1,6 +1,6 @@
 import { AxisAlignedEllipseProblem } from './AxisAlignedEllipseProblem.js';
-import { ShiftedAxisEllipseProblem } from './ShiftedAxisEllipseProblem.js';
 import { CenteredRotatedEllipseProblem } from './CenteredRotatedEllipseProblem.js';
+import { ShiftedAxisEllipseProblem } from './ShiftedAxisEllipseProblem.js';
 import { GeneralEllipse2DProblem } from './GeneralEllipse2DProblem.js';
 import { EllipsoidSolver } from './EllipsoidSolver.js';
 import { CanvasRenderer } from './CanvasRenderer.js';
@@ -17,7 +17,7 @@ class App {
         this.timerId = null;
         this.lastSnapshot = null;
 
-        this.bestVisualEllipse = null;
+        this.bestVisualEllipsoid = null;
         this.lastAreaDrop = null;
 
         this.records = [];
@@ -25,6 +25,7 @@ class App {
         this.selectedRecordIndex = -1;
 
         this.bindUI();
+        this.bindCanvasEvents();
         this.loadPreset();
     }
 
@@ -35,10 +36,22 @@ class App {
         this.btnReset = document.getElementById('btnReset');
         this.btnPreset = document.getElementById('btnPreset');
         this.btnClear = document.getElementById('btnClear');
+        this.btnAddPoint = document.getElementById('btnAddPoint');
         this.btnExportCsv = document.getElementById('btnExportCsv');
+
         this.speedSlider = document.getElementById('speedSlider');
         this.speedValue = document.getElementById('speedValue');
+
+        this.tabPoints = document.getElementById('tabPoints');
+        this.tabHistory = document.getElementById('tabHistory');
+        this.panePoints = document.getElementById('panePoints');
+        this.paneHistory = document.getElementById('paneHistory');
+
+        this.pointsBody = document.getElementById('pointsBody');
         this.historyBody = document.getElementById('historyBody');
+
+        this.tabPoints.addEventListener('click', () => this.switchTab('points'));
+        this.tabHistory.addEventListener('click', () => this.switchTab('history'));
 
         this.problemSelect.addEventListener('change', () => this.resetSearch());
         this.btnPlayPause.addEventListener('click', () => this.togglePlay());
@@ -49,6 +62,7 @@ class App {
         this.btnReset.addEventListener('click', () => this.resetSearch());
         this.btnPreset.addEventListener('click', () => this.loadPreset());
         this.btnClear.addEventListener('click', () => this.clearAll());
+        this.btnAddPoint.addEventListener('click', () => this.addPointFromInputs());
         this.btnExportCsv.addEventListener('click', () => this.exportToCsv());
 
         this.speedSlider.addEventListener('input', () => {
@@ -58,42 +72,97 @@ class App {
                 this.play();
             }
         });
+    }
 
+    switchTab(tab) {
+        if (tab === 'points') {
+            this.tabPoints.classList.add('active');
+            this.tabHistory.classList.remove('active');
+            this.panePoints.classList.add('active');
+            this.paneHistory.classList.remove('active');
+        } else {
+            this.tabHistory.classList.add('active');
+            this.tabPoints.classList.remove('active');
+            this.paneHistory.classList.add('active');
+            this.panePoints.classList.remove('active');
+        }
+    }
+
+    addPointFromInputs() {
+        const x = parseFloat(document.getElementById('inX').value);
+        const y = parseFloat(document.getElementById('inY').value);
+
+        if (!Number.isFinite(x) || !Number.isFinite(y)) {
+            this.setStatus('Введите корректные числа X и Y.');
+            return;
+        }
+        if (Math.hypot(x, y) > 10.0 + 1e-9) {
+            this.setStatus('Точка должна лежать внутри круга радиуса R = 10.');
+            return;
+        }
+
+        this.points.push({ x, y });
+        document.getElementById('inX').value = '';
+        document.getElementById('inY').value = '';
+        this.renderPointsTable();
+        this.resetSearch();
+    }
+
+    renderPointsTable() {
+        this.pointsBody.innerHTML = '';
+        this.points.forEach((p, idx) => {
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+                <td>${idx + 1}</td>
+                <td>${p.x.toFixed(2)}</td>
+                <td>${p.y.toFixed(2)}</td>
+                <td><button class="del-btn" title="Удалить">✕</button></td>
+            `;
+            tr.querySelector('.del-btn').addEventListener('click', (e) => {
+                e.stopPropagation();
+                this.points.splice(idx, 1);
+                this.renderPointsTable();
+                this.resetSearch();
+            });
+            this.pointsBody.appendChild(tr);
+        });
+    }
+
+    bindCanvasEvents() {
         this.canvas.addEventListener('click', (e) => {
             const rect = this.canvas.getBoundingClientRect();
-            const mathPos = this.renderer.toMath(e.clientX - rect.left, e.clientY - rect.top);
-            if (Math.hypot(mathPos.x, mathPos.y) <= 10.0) {
+            const pt = this.renderer.toMath(e.clientX - rect.left, e.clientY - rect.top);
+            if (Math.hypot(pt.x, pt.y) <= 10.0) {
                 this.points.push({
-                    x: Math.round(mathPos.x * 10) / 10,
-                    y: Math.round(mathPos.y * 10) / 10
+                    x: Math.round(pt.x * 100) / 100,
+                    y: Math.round(pt.y * 100) / 100
                 });
+                this.renderPointsTable();
                 this.resetSearch();
             } else {
-                this.setStatus('Точка должна находиться внутри круга R = 10!');
+                this.setStatus('Точка должна находиться внутри серого круга R = 10.');
             }
         });
 
         this.canvas.addEventListener('contextmenu', (e) => {
             e.preventDefault();
             const rect = this.canvas.getBoundingClientRect();
-            const mathPos = this.renderer.toMath(e.clientX - rect.left, e.clientY - rect.top);
-
-            let minDist = 0.8;
-            let removeIdx = -1;
+            const pt = this.renderer.toMath(e.clientX - rect.left, e.clientY - rect.top);
+            let bestIdx = -1, bestDist = 0.7;
             for (let i = 0; i < this.points.length; i++) {
-                const d = Math.hypot(this.points[i].x - mathPos.x, this.points[i].y - mathPos.y);
-                if (d < minDist) {
-                    minDist = d;
-                    removeIdx = i;
+                const d = Math.hypot(this.points[i].x - pt.x, this.points[i].y - pt.y);
+                if (d < bestDist) {
+                    bestDist = d;
+                    bestIdx = i;
                 }
             }
-            if (removeIdx !== -1) {
-                this.points.splice(removeIdx, 1);
+            if (bestIdx !== -1) {
+                this.points.splice(bestIdx, 1);
+                this.renderPointsTable();
                 this.resetSearch();
             }
         });
     }
-
     createProblemInstance() {
         const mode = this.problemSelect.value;
         switch (mode) {
@@ -115,28 +184,31 @@ class App {
             { x:  4.0, y:  2.0 },
             { x:  0.2, y:  0.5 }
         ];
+        this.renderPointsTable();
         this.resetSearch();
     }
 
     clearAll() {
         this.points = [];
+        this.renderPointsTable();
         this.resetSearch();
     }
 
     resetSearch() {
         this.pause();
-        this.bestVisualEllipse = null;
+        this.bestVisualEllipsoid = null;
         this.lastAreaDrop = null;
         this.records = [];
         this.allSteps = [];
         this.selectedRecordIndex = -1;
         this.historyBody.innerHTML = '';
+        document.getElementById('recordCount').textContent = '0';
 
         this.problem = this.createProblemInstance();
 
         if (!this.problem.isValid()) {
             this.lastSnapshot = null;
-            this.setStatus('Недостаточно неколлинеарных точек для выбранной задачи.');
+            this.setStatus('Недостаточно точек для выбранной постановки задачи.');
             this.updateMetrics(null);
             this.renderer.render(this.points, null, null, null);
             return;
@@ -144,7 +216,7 @@ class App {
 
         this.solver.init(this.problem);
         this.lastSnapshot = this.solver.getSnapshot();
-        this.setStatus(`Готов к запуску (размерность q = ${this.problem.getDimension()}).`);
+        this.setStatus(`Готов к запуску (размерность поиска q = ${this.problem.getDimension()}).`);
         this.processAndRender();
     }
 
@@ -173,7 +245,7 @@ class App {
         }
     }
 
-        doStep() {
+    doStep() {
         if (!this.problem || !this.problem.isValid()) return;
 
         this.lastSnapshot = this.solver.step();
@@ -187,9 +259,9 @@ class App {
         }
     }
 
-    isValidVisualEllipse(ell) {
+    isValidVisualEllipsoid(ell) {
         if (!ell || !Number.isFinite(ell.area)) return false;
-        if (ell.semiAxisA > 50.0 || ell.semiAxisB > 50.0) return false;
+        if (ell.semiAxisA > 40.0 || ell.semiAxisB > 40.0) return false;
 
         const cosA = Math.cos(ell.angleRad);
         const sinA = Math.sin(ell.angleRad);
@@ -199,7 +271,7 @@ class App {
         for (const p of this.points) {
             const dx = p.x - ell.centerX;
             const dy = p.y - ell.centerY;
-            const u =  dx * cosA + dy * sinA;
+            const u = dx * cosA + dy * sinA;
             const v = -dx * sinA + dy * cosA;
             if ((u * u) / a2 + (v * v) / b2 > 1.0001) {
                 return false;
@@ -207,7 +279,6 @@ class App {
         }
         return true;
     }
-
     processAndRender() {
         if (!this.lastSnapshot) {
             this.updateMetrics(null);
@@ -224,23 +295,23 @@ class App {
 
         let recordUpdated = false;
 
-        if (this.isValidVisualEllipse(boundaryCandidate)) {
-            if (!this.bestVisualEllipse || boundaryCandidate.area < this.bestVisualEllipse.area - 1e-7) {
-                if (this.bestVisualEllipse) {
-                    this.lastAreaDrop = this.bestVisualEllipse.area - boundaryCandidate.area;
+        if (this.isValidVisualEllipsoid(boundaryCandidate)) {
+            if (!this.bestVisualEllipsoid || boundaryCandidate.area < this.bestVisualEllipsoid.area - 1e-6) {
+                if (this.bestVisualEllipsoid) {
+                    this.lastAreaDrop = this.bestVisualEllipsoid.area - boundaryCandidate.area;
                 }
-                this.bestVisualEllipse = boundaryCandidate;
+                this.bestVisualEllipsoid = boundaryCandidate;
                 recordUpdated = true;
             }
         }
 
         const solverBest = this.problem.decodeSolution(this.lastSnapshot.bestPoint);
-        if (this.isValidVisualEllipse(solverBest)) {
-            if (!this.bestVisualEllipse || solverBest.area < this.bestVisualEllipse.area - 1e-7) {
-                if (this.bestVisualEllipse) {
-                    this.lastAreaDrop = this.bestVisualEllipse.area - solverBest.area;
+        if (this.isValidVisualEllipsoid(solverBest)) {
+            if (!this.bestVisualEllipsoid || solverBest.area < this.bestVisualEllipsoid.area - 1e-6) {
+                if (this.bestVisualEllipsoid) {
+                    this.lastAreaDrop = this.bestVisualEllipsoid.area - solverBest.area;
                 }
-                this.bestVisualEllipse = solverBest;
+                this.bestVisualEllipsoid = solverBest;
                 recordUpdated = true;
             }
         }
@@ -249,12 +320,12 @@ class App {
             this.allSteps.push({
                 iter: this.lastSnapshot.iteration,
                 type: recordUpdated ? 'Рекорд (Зелёный)' : 'Кандидат (Оранжевый)',
-                ellipse: { ...boundaryCandidate }
+                ellipsoid: { ...boundaryCandidate }
             });
         }
 
-        if (recordUpdated && this.bestVisualEllipse) {
-            this.addRecordRow(this.lastSnapshot.iteration, this.bestVisualEllipse);
+        if (recordUpdated && this.bestVisualEllipsoid) {
+            this.addRecordRow(this.lastSnapshot.iteration, this.bestVisualEllipsoid);
         }
 
         this.updateMetrics(this.lastSnapshot);
@@ -263,11 +334,8 @@ class App {
 
     addRecordRow(iter, ell) {
         const idx = this.records.length;
-        const record = {
-            iter: iter,
-            ellipse: { ...ell }
-        };
-        this.records.push(record);
+        this.records.push({ iter: iter, ellipsoid: { ...ell } });
+        document.getElementById('recordCount').textContent = this.records.length.toString();
 
         const tr = document.createElement('tr');
         tr.innerHTML = `
@@ -299,23 +367,24 @@ class App {
 
     redrawCanvas(currentCandidate) {
         const selectedEll = (this.selectedRecordIndex >= 0 && this.records[this.selectedRecordIndex])
-            ? this.records[this.selectedRecordIndex].ellipse
+            ? this.records[this.selectedRecordIndex].ellipsoid
             : null;
-        this.renderer.render(this.points, currentCandidate, this.bestVisualEllipse, selectedEll);
+        this.renderer.render(this.points, currentCandidate, this.bestVisualEllipsoid, selectedEll);
     }
 
     exportToCsv() {
-        if (this.allSteps.length === 0) {
-            this.setStatus('Нет данных — нечего сохранять.');
+        const source = this.allSteps.length > 0 ? this.allSteps : this.records;
+        if (source.length === 0) {
+            this.setStatus('Нет данных для сохранения.');
             return;
         }
 
         let csv = '\uFEFFИтерация;Тип;Центр X;Центр Y;Полуось a;Полуось b;Угол (град);Площадь S\r\n';
-        for (const r of this.allSteps) {
-            const e = r.ellipse;
+        for (const item of source) {
+            const e = item.ellipsoid;
             const row = [
-                r.iter,
-                r.type,
+                item.iter,
+                item.type || 'Рекорд',
                 e.centerX.toFixed(5).replace('.', ','),
                 e.centerY.toFixed(5).replace('.', ','),
                 e.semiAxisA.toFixed(5).replace('.', ','),
@@ -327,71 +396,58 @@ class App {
         }
 
         const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-        // Добавляем исходные точки в столбцы J и K для построения на графике Excel
-        const lines = csv.split('\r\n');
-        lines[0] += ';;Точка X;Точка Y';
-        for (let i = 0; i < this.points.length; i++) {
-            const ptStr = `${this.points[i].x.toFixed(5).replace('.', ',')};${this.points[i].y.toFixed(5).replace('.', ',')}`;
-            if (i + 1 < lines.length && lines[i + 1] !== '') {
-                lines[i + 1] += ';;' + ptStr;
-            } else {
-                lines.push(';;;;;;;;;' + ptStr);
-            }
-        }
-        csv = lines.join('\r\n');
-
         const url = URL.createObjectURL(blob);
         const link = document.createElement('a');
         link.href = url;
-        link.download = `VK_Ellipsoid_${this.problemSelect.value}.csv`;
+        link.download = `VK_Ellipsoid_2D_${this.problemSelect.value}.csv`;
         document.body.appendChild(link);
         link.click();
         document.body.removeChild(link);
         URL.revokeObjectURL(url);
 
-        this.setStatus(`Сохранено ${this.allSteps.length} шагов в CSV для Excel.`);
+        this.setStatus(`Сохранено ${source.length} записей в CSV для Excel.`);
     }
 
     updateMetrics(snap) {
         const elIter      = document.getElementById('valIter');
+        const elDeltaArea = document.getElementById('valDeltaArea');
         const elState     = document.getElementById('valState');
         const elCenter    = document.getElementById('valCenter');
-        const elBest      = document.getElementById('valBest');
         const elAngle     = document.getElementById('valAngle');
+        const elBest      = document.getElementById('valBest');
         const elArea      = document.getElementById('valArea');
-        const elDeltaArea = document.getElementById('valDeltaArea');
 
         if (!snap) {
             elIter.textContent = '0';
+            elDeltaArea.textContent = '—';
             elState.textContent = '—';
             elCenter.textContent = '—';
-            elBest.textContent = '—';
             elAngle.textContent = '—';
+            elBest.textContent = '—';
             elArea.textContent = '—';
-            elDeltaArea.textContent = '—';
             return;
         }
 
         elIter.textContent = snap.iteration;
         if (snap.iteration === 0) {
-            elState.textContent = 'Начальный шар';
+            elState.textContent = 'Начальный круг';
         } else {
             elState.textContent = snap.isFeasible ? 'Внутри многогранника' : 'Отсечение (вне области)';
         }
 
-        const best = this.bestVisualEllipse;
+        const best = this.bestVisualEllipsoid;
         if (best) {
             elCenter.textContent = `(${best.centerX.toFixed(3)}, ${best.centerY.toFixed(3)})`;
-            elBest.textContent = `(${best.semiAxisA.toFixed(4)}, ${best.semiAxisB.toFixed(4)})`;
             elAngle.textContent = `${best.angleDeg.toFixed(2)}°`;
+            elBest.textContent = `(${best.semiAxisA.toFixed(4)}, ${best.semiAxisB.toFixed(4)})`;
             elArea.textContent = best.area.toFixed(4);
             elDeltaArea.textContent = this.lastAreaDrop !== null
                 ? `-${this.lastAreaDrop.toExponential(3)}`
                 : 'первый рекорд';
         } else {
             elCenter.textContent = 'пока не найден';
-            elBest.textContent = 'пока не найден';
             elAngle.textContent = '—';
+            elBest.textContent = 'пока не найден';
             elArea.textContent = '—';
             elDeltaArea.textContent = '—';
         }

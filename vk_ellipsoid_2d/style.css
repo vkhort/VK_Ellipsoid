@@ -14,12 +14,12 @@ body {
     display: flex;
     flex-wrap: wrap;
     gap: 16px;
-    max-width: 1420px;
+    max-width: 1460px;
     margin: 0 auto;
     align-items: flex-start;
 }
 
-.canvas-panel, .control-panel, .history-panel {
+.canvas-panel, .control-panel, .side-panel {
     background: #ffffff;
     padding: 16px;
     border-radius: 12px;
@@ -35,6 +35,7 @@ canvas {
     border-radius: 8px;
     cursor: crosshair;
     display: block;
+    background: #fafafa;
 }
 
 .hint {
@@ -47,22 +48,20 @@ canvas {
     width: 340px;
 }
 
-.history-panel {
+.side-panel {
     flex: 1;
     min-width: 360px;
     display: flex;
     flex-direction: column;
-    max-height: 700px;
+    height: 695px;
 }
 
-h2, h3 {
+h2 {
     margin-top: 0;
+    font-size: 20px;
     border-bottom: 1px solid #e5e7eb;
     padding-bottom: 8px;
 }
-
-h2 { font-size: 20px; }
-h3 { font-size: 17px; margin-bottom: 8px; }
 
 .task-selector {
     margin-bottom: 12px;
@@ -114,6 +113,7 @@ button.export-btn {
     color: white;
     border-color: #0d9488;
     padding: 10px;
+    flex: none;
 }
 button.export-btn:hover { background: #0f766e; }
 
@@ -147,7 +147,7 @@ button.export-btn:hover { background: #0f766e; }
 .metric-row {
     display: flex;
     justify-content: space-between;
-    padding: 6px 8px;
+    padding: 7px 9px;
     background: #f9fafb;
     border-radius: 6px;
     font-size: 13px;
@@ -157,12 +157,6 @@ button.export-btn:hover { background: #0f766e; }
     background: #ecfdf5;
     border: 1px solid #a7f3d0;
     color: #065f46;
-}
-
-.metric-row.delta {
-    background: #fefce8;
-    border: 1px solid #fde047;
-    color: #854d0e;
 }
 
 .legend {
@@ -186,13 +180,62 @@ button.export-btn:hover { background: #0f766e; }
 .line.green { width: 18px; border-top: 3px solid #059669; }
 .line.blue { width: 18px; border-top: 3px solid #2563eb; }
 
-/* Таблица истории эллипсов */
+/* Вкладки правой панели */
+.tabs {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 12px;
+    border-bottom: 1px solid #e5e7eb;
+    padding-bottom: 8px;
+}
+
+.tab-btn {
+    background: #f3f4f6;
+    color: #4b5563;
+    border: 1px solid transparent;
+}
+
+.tab-btn.active {
+    background: #eff6ff;
+    color: #1d4ed8;
+    border-color: #bfdbfe;
+}
+
+.tab-pane {
+    display: none;
+    flex-direction: column;
+    flex: 1;
+    overflow: hidden;
+}
+
+.tab-pane.active {
+    display: flex;
+}
+
+.point-input-row {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 10px;
+}
+
+.point-input-row input {
+    width: 100%;
+    padding: 7px;
+    border: 1px solid #d1d5db;
+    border-radius: 6px;
+    font-size: 13px;
+}
+
+.point-input-row button {
+    flex: 0 0 42px;
+    font-size: 16px;
+}
+
 .table-wrapper {
     flex: 1;
     overflow-y: auto;
     border: 1px solid #e5e7eb;
     border-radius: 6px;
-    max-height: 520px;
 }
 
 table {
@@ -215,11 +258,12 @@ th, td {
     border-bottom: 1px solid #e5e7eb;
 }
 
-th:first-child, td:first-child { text-align: center; }
+th:first-child, td:first-child, th:last-child, td:last-child {
+    text-align: center;
+}
 
 tbody tr {
     cursor: pointer;
-    transition: background 0.1s;
 }
 
 tbody tr:hover {
@@ -230,4 +274,13 @@ tbody tr.selected {
     background: #dbeafe;
     color: #1e3a8a;
     font-weight: bold;
+}
+
+.del-btn {
+    background: transparent;
+    border: none;
+    color: #dc2626;
+    font-weight: bold;
+    cursor: pointer;
+    padding: 2px 6px;
 }

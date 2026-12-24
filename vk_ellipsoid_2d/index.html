@@ -8,19 +8,22 @@
 </head>
 <body>
     <div class="container">
+        <!-- Левая панель: интерактивный холст -->
         <div class="canvas-panel">
-            <canvas id="planeCanvas" width="600" height="600"></canvas>
+            <canvas id="planeCanvas" width="640" height="640"></canvas>
             <div class="hint">
-                <b>ЛКМ</b> внутри круга R=10 — добавить точку &nbsp;|&nbsp; 
+                <b>ЛКМ</b> внутри круга R=10 — добавить точку &nbsp;|&nbsp;
                 <b>ПКМ</b> по точке — удалить
             </div>
         </div>
 
+        <!-- Центральная панель: управление и метрики -->
         <div class="control-panel">
-<a href="../index.html" style="display:inline-block; margin-bottom:10px; font-size:13px; color:#2563eb; text-decoration:none; font-weight:600;">← На главную (выбор размерности)</a>
-            <h2>VK_Ellipsoid</h2>
+            <a href="../index.html" style="display:inline-block; margin-bottom:10px; font-size:13px; color:#2563eb; text-decoration:none; font-weight:600;">← На главную (выбор размерности)</a>
+            <h2>VK_Ellipsoid 2D</h2>
 
             <div class="task-selector">
+                <label for="problemSelect">Постановка задачи:</label>
                 <select id="problemSelect">
                     <option value="axis_centered">1. Эллипс центр (0, 0), оси X, Y (q = 2)</option>
                     <option value="rot_centered">2. Эллипс центр (0, 0), поворот (q = 3)</option>
@@ -28,7 +31,7 @@
                     <option value="general" selected>4. Эллипс общий случай (q = 5)</option>
                 </select>
             </div>
-            
+
             <div class="controls">
                 <button id="btnPlayPause" class="primary">▶ Пуск</button>
                 <button id="btnStep">Шаг +1</button>
@@ -38,11 +41,6 @@
             <div class="speed-control">
                 <label for="speedSlider">Скорость: <span id="speedValue">30</span> шагов/сек</label>
                 <input type="range" id="speedSlider" min="1" max="60" value="30">
-            </div>
-
-            <div class="controls secondary-controls">
-                <button id="btnPreset">Пример точек</button>
-                <button id="btnClear" class="danger">Очистить всё</button>
             </div>
 
             <div id="statusBox" class="status-box">Готов к работе</div>
@@ -66,12 +64,53 @@
                 </div>
             </div>
 
-            <div class="history-section">
-                <div class="history-header">
-                    <span>История рекордов (клик — синий эллипс):</span>
+            <div class="legend">
+                <div><span class="dot red"></span> Точки многогранника (в круге R = 10)</div>
+                <div><span class="line orange"></span> Текущий кандидат</div>
+                <div><span class="line green"></span> Лучший допустимый эллипс</div>
+                <div><span class="line blue"></span> Выбранный эллипс из истории</div>
+            </div>
+        </div>
+
+        <!-- Правая панель: вкладки точек и истории (единый стандарт с 3D) -->
+        <div class="side-panel">
+            <div class="tabs">
+                <button id="tabPoints" class="tab-btn active">Точки (X, Y)</button>
+                <button id="tabHistory" class="tab-btn">История (<span id="recordCount">0</span>)</button>
+            </div>
+
+            <!-- Вкладка 1: Редактор точек -->
+            <div id="panePoints" class="tab-pane active">
+                <div class="point-input-row">
+                    <input type="number" id="inX" step="0.1" min="-10" max="10" placeholder="X (-10..10)">
+                    <input type="number" id="inY" step="0.1" min="-10" max="10" placeholder="Y (-10..10)">
+                    <button id="btnAddPoint" class="primary">+</button>
                 </div>
-                <div class="history-table-wrap">
-                    <table id="historyTable">
+
+                <div class="controls secondary-controls">
+                    <button id="btnPreset">Пример точек</button>
+                    <button id="btnClear" class="danger">Очистить всё</button>
+                </div>
+
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>X</th>
+                                <th>Y</th>
+                                <th>Удалить</th>
+                            </tr>
+                        </thead>
+                        <tbody id="pointsBody"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Вкладка 2: Таблица истории -->
+            <div id="paneHistory" class="tab-pane">
+                <div class="table-wrapper">
+                    <table>
                         <thead>
                             <tr>
                                 <th>Шаг</th>
@@ -86,10 +125,6 @@
                     </table>
                 </div>
                 <button id="btnExportCsv" class="export-btn">💾 Save to .csv (для Excel)</button>
-            </div>
-
-            <div class="legend">
-                <div><span class="dot red"></span> Точки &nbsp; <span class="line orange"></span> Кандидат &nbsp; <span class="line green"></span> Рекорд &nbsp; <span class="line blue"></span> Выбранный в списке</div>
             </div>
         </div>
     </div>
